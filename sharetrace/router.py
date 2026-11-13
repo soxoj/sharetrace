@@ -25,6 +25,16 @@ PLATFORM_PATTERNS = [
     # `pinterest.com.example.net`, and these patterns decide what we fetch.
     (r'^https?://(?:[a-z]{2,3}\.)?pinterest\.(?:com|[a-z]{2,3}(?:\.[a-z]{2,3})?)/pin/[0-9]+', 'pinterest'),
     (r'^https?://(?:[a-z]{2,3}\.)?pinterest\.(?:com|[a-z]{2,3}(?:\.[a-z]{2,3})?)/@[A-Za-z0-9._]+', 'pinterest'),
+    # X (Twitter) — post or profile. Anchored, so X's own multi-segment paths
+    # (/i/trending/..., /search?q=) do not look like a handle. Module rejects
+    # the single-segment reserved ones.
+    (
+        r'^https?://(?:www\.|mobile\.)?(?:x|twitter)\.com/'
+        r'[A-Za-z0-9_]{1,15}'
+        r'(?:/status(?:es)?/\d+)?'
+        r'/?(?:[?#].*)?$',
+        'twitter',
+    ),
     (r'substack\.com/@[^/]+/note/', 'substack'),
     (r'suno\.com/s/[A-Za-z0-9]+', 'suno'),
     (r't\.me/joinchat/[A-Za-z0-9_-]+', 'telegram'),
@@ -103,6 +113,7 @@ PARSERS = {
     'substack': 'substack',
     'suno': 'suno',
     'telegram': 'telegram',
+    'twitter': 'twitter',
     'claude': 'claude',
     'gdoc': 'gdoc',
     'github': 'github',
