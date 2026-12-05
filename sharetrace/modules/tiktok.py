@@ -26,7 +26,10 @@ def tiktok(url):
         response = session.get(url)
         final_url = response.url
 
-        if not re.fullmatch(r'/@[A-Za-z0-9._]+(?:/video/\d+)?/?', urlsplit(final_url).path):
+        # `photo` is a slideshow post, and it redirects here exactly like a video
+        # does. Without it this check is the first thing a live slideshow link
+        # meets, and it reports the link as dead.
+        if not re.fullmatch(r'/@[A-Za-z0-9._]+(?:/(?:video|photo)/\d+)?/?', urlsplit(final_url).path):
             return {"error": "Share link no longer resolves to a video or profile"}
 
         response = session.get(final_url, headers=headers)

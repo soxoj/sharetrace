@@ -541,6 +541,8 @@ class TestTikTok:
         ("https://www.tiktok.com/?_r=1", "Share link no longer resolves to a video or profile"),
         ("https://www.tiktok.com/@someuser/?_r=1", "Could not find share user data in response"),
         ("https://www.tiktok.com/@someuser/video/123/?_r=1", "Could not find share user data in response"),
+        # A slideshow post resolves as well as a video does.
+        ("https://www.tiktok.com/@someuser/photo/123/?_r=1", "Could not find share user data in response"),
     ])
     @patch("sharetrace.modules.tiktok.requests")
     def test_redirect_without_share_user(self, mock_requests, final_url, expected_error):
