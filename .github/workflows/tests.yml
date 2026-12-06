@@ -1,0 +1,24 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # Both ends of the range pyproject.toml declares.
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -r requirements.txt pytest
+      # Offline only. Live tests sit in test_integration.py and behind the
+      # `integration` marker; they depend on third-party sites and would make
+      # every red run a question of whether GitLab was up.
+      - run: pytest tests/ --ignore=tests/test_integration.py -m "not integration"
