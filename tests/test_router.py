@@ -118,6 +118,11 @@ class TestDetectPlatform:
         "https://www.linkedin.com/company/microsoft",
         "https://www.linkedin.com/feed/",
         "https://www.linkedin.com/",
+        # Pinterest negatives — the host has to BE pinterest, not start with it.
+        # `pinterest\.[a-z.]+` matched both of these, and the router's verdict
+        # decides which URL the module then fetches.
+        "https://pinterest.com.example.net/pin/123/",
+        "http://127.0.0.1:8080/x?u=pinterest.com/pin/1",
     ])
     def test_invalid_urls(self, url):
         assert detect_platform(url) is None

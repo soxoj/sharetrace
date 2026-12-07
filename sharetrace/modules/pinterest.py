@@ -7,10 +7,10 @@ import re
 # (www., in., ru., country subdomains) and profile URLs (@handle).
 _PIN_IT_RE = re.compile(r'pin\.it/([A-Za-z0-9]+)')
 _PIN_URL_RE = re.compile(
-    r'^https?://(?:[a-z]{2,3}\.)?pinterest\.(?:com|[a-z.]+)/pin/([0-9]+)/?', re.IGNORECASE
+    r'^https?://(?:[a-z]{2,3}\.)?pinterest\.(?:com|[a-z]{2,3}(?:\.[a-z]{2,3})?)/pin/([0-9]+)/?', re.IGNORECASE
 )
 _PROFILE_URL_RE = re.compile(
-    r'^https?://(?:[a-z]{2,3}\.)?pinterest\.(?:com|[a-z.]+)/@([A-Za-z0-9._]+)/?', re.IGNORECASE
+    r'^https?://(?:[a-z]{2,3}\.)?pinterest\.(?:com|[a-z]{2,3}(?:\.[a-z]{2,3})?)/@([A-Za-z0-9._]+)/?', re.IGNORECASE
 )
 
 _UA = (

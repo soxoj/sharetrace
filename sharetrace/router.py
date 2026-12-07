@@ -19,10 +19,12 @@ PLATFORM_PATTERNS = [
     (r'sharepoint\.com/:[a-z]:/g/personal/[^/]+/', 'microsoft'),
     (r'perplexity\.ai/search/[A-Za-z0-9._-]+', 'perplexity'),
     (r'pin\.it/[A-Za-z0-9]+', 'pinterest'),
-    # Pinterest — direct pin URL or @profile URL, incl. country subdomains (in., ru., ...)
-    (r'(?:[a-z]{2,3}\.)?pinterest\.[a-z.]+/pin/[0-9]+', 'pinterest'),
-    (r'(?:[a-z]{2,3}\.)?pinterest\.[a-z.]+/@[A-Za-z0-9._]+', 'pinterest'),
     (r'reddit\.com/r/[A-Za-z0-9_]+/s/[A-Za-z0-9]+', 'reddit'),
+    # Pinterest — direct pin URL or @profile URL, incl. country subdomains (in., ru., ...).
+    # Anchored, and the TLD is bounded: `pinterest\.[a-z.]+` also matched
+    # `pinterest.com.example.net`, and these patterns decide what we fetch.
+    (r'^https?://(?:[a-z]{2,3}\.)?pinterest\.(?:com|[a-z]{2,3}(?:\.[a-z]{2,3})?)/pin/[0-9]+', 'pinterest'),
+    (r'^https?://(?:[a-z]{2,3}\.)?pinterest\.(?:com|[a-z]{2,3}(?:\.[a-z]{2,3})?)/@[A-Za-z0-9._]+', 'pinterest'),
     (r'substack\.com/@[^/]+/note/', 'substack'),
     (r'suno\.com/s/[A-Za-z0-9]+', 'suno'),
     (r't\.me/joinchat/[A-Za-z0-9_-]+', 'telegram'),
