@@ -20,6 +20,11 @@ PLATFORM_PATTERNS = [
     (r'perplexity\.ai/search/[A-Za-z0-9._-]+', 'perplexity'),
     (r'pin\.it/[A-Za-z0-9]+', 'pinterest'),
     (r'reddit\.com/r/[A-Za-z0-9_]+/s/[A-Za-z0-9]+', 'reddit'),
+    # Pinterest — direct pin URL or @profile URL, incl. country subdomains (in., ru., ...).
+    # Anchored, and the TLD is bounded: `pinterest\.[a-z.]+` also matched
+    # `pinterest.com.example.net`, and these patterns decide what we fetch.
+    (r'^https?://(?:[a-z]{2,3}\.)?pinterest\.(?:com|[a-z]{2,3}(?:\.[a-z]{2,3})?)/pin/[0-9]+', 'pinterest'),
+    (r'^https?://(?:[a-z]{2,3}\.)?pinterest\.(?:com|[a-z]{2,3}(?:\.[a-z]{2,3})?)/@[A-Za-z0-9._]+', 'pinterest'),
     (r'substack\.com/@[^/]+/note/', 'substack'),
     (r'suno\.com/s/[A-Za-z0-9]+', 'suno'),
     (r't\.me/joinchat/[A-Za-z0-9_-]+', 'telegram'),
@@ -27,7 +32,7 @@ PLATFORM_PATTERNS = [
     (r't\.me/c/\d+/\d+', 'telegram'),
     (
         # Public username or public username + message id.
-        # Excludes reserved segments (joinchat, c, +…) via lookahead.
+        # Excludes reserved segments (joinchat, c, +...) via lookahead.
         r't\.me/(?!joinchat/|c/|\+)([A-Za-z0-9_]{5,32})(?:/\d+)?/?(?:[?#].*)?$',
         'telegram',
     ),
@@ -73,7 +78,7 @@ PLATFORM_PATTERNS = [
     ),
     # LinkedIn — /in, /posts, /pulse only. Module handles bot-block detection.
     (r'linkedin\.com/(?:in|posts|pulse)/[A-Za-z0-9_%-]+', 'linkedin'),
-    # YouTube — video (short/watch/shorts/live/embed) or channel (@handle, /channel/UC…).
+    # YouTube — video (short/watch/shorts/live/embed) or channel (@handle, /channel/UC...).
     (
         r'^https?://(?:'
         r'youtu\.be/[A-Za-z0-9_-]{11}'

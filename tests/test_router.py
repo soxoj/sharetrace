@@ -18,6 +18,11 @@ class TestDetectPlatform:
         ("https://company-my.sharepoint.com/:f:/g/personal/john_doe_company_com/EaBcDeFgHiJ", "microsoft"),
         ("https://www.perplexity.ai/search/some-search-slug-abc123", "perplexity"),
         ("https://pin.it/AbC1dEf", "pinterest"),
+        ("https://www.pinterest.com/pin/1234567890/", "pinterest"),
+        ("https://in.pinterest.com/pin/9988776655/", "pinterest"),
+        ("https://pinterest.com/pin/42/", "pinterest"),
+        ("https://www.pinterest.com/@maker/", "pinterest"),
+        ("https://in.pinterest.com/@ananya.art/", "pinterest"),
         ("https://substack.com/@someuser/note/12345", "substack"),
         ("https://suno.com/s/abc123XYZ", "suno"),
         ("https://t.me/joinchat/AAAA_BBBBccccDDDD", "telegram"),
@@ -117,6 +122,11 @@ class TestDetectPlatform:
         "https://www.linkedin.com/company/microsoft",
         "https://www.linkedin.com/feed/",
         "https://www.linkedin.com/",
+        # Pinterest negatives — the host has to BE pinterest, not start with it.
+        # `pinterest\.[a-z.]+` matched both of these, and the router's verdict
+        # decides which URL the module then fetches.
+        "https://pinterest.com.example.net/pin/123/",
+        "http://127.0.0.1:8080/x?u=pinterest.com/pin/1",
     ])
     def test_invalid_urls(self, url):
         assert detect_platform(url) is None
