@@ -3,6 +3,10 @@ import json
 import base64
 import struct
 import pytest
+
+# Imported at module level rather than inside each test, as the older
+# classes do: this module pulls in nothing but the standard library.
+from sharetrace.modules.twitter import twitter
 from unittest.mock import patch, MagicMock
 
 
@@ -1329,3 +1333,80 @@ class TestReddit:
     def test_non_share_url(self):
         from sharetrace.modules.reddit import reddit
         assert "error" in reddit("https://www.reddit.com/r/Python/comments/1abcde/x/")
+
+
+class TestTwitter:
+    """X links are read offline: the provenance is in the URL, not the page."""
+
+    @pytest.mark.parametrize("url,expected", [
+        ("https://x.com/someone/status/1234567890?s=46",
+         {"url_type": "Tweet", "author_username": "someone",
+          "profile": "https://x.com/someone", "tweet_id": 1234567890,
+          "device": "iPhone", "share_method": "Copy (s=46)"}),
+        ("https://twitter.com/someone/status/1234567890?s=19",
+         {"url_type": "Tweet", "author_username": "someone",
+          "profile": "https://x.com/someone", "tweet_id": 1234567890,
+          "device": "Android", "share_method": "Copy (s=19)"}),
+        ("https://x.com/someone?s=20",
+         {"url_type": "Profile", "author_username": "someone",
+          "profile": "https://x.com/someone",
+          "device": "Twitter Web", "share_method": "Copy (s=20)"}),
+    ])
+    def test_decodes_the_share_source(self, url, expected):
+        assert twitter(url) == {"data": expected}
+
+    def test_a_leading_zero_is_the_same_code(self):
+        """The table is written 01..71 and the app sends both `s=9` and `s=09`."""
+        assert twitter("https://x.com/a/status/1?s=9")["data"]["share_method"] == (
+            "Other (s=9)"
+        )
+
+    def test_the_share_app_is_the_interesting_half(self):
+        """Not just the device: the code says which app the link was handed to."""
+        data = twitter("https://x.com/a/status/1?s=48")["data"]
+        assert data["device"] == "iPhone"
+        assert data["share_method"] == "WhatsApp (s=48)"
+
+    def test_an_unknown_code_is_not_guessed_at(self):
+        """71 values are known and an app update can renumber them silently, so a
+        code we cannot name must not produce a device."""
+        data = twitter("https://x.com/a/status/1?s=99")["data"]
+        assert "device" not in data
+        assert data["share_method"] == "x_share_button (s=99)"
+
+    def test_the_opaque_token_is_reported_but_never_decoded(self):
+        """`t` held steady per device across shares, so it is closer to a device
+        id than a category — the same reason YouTube's `si` is not decoded."""
+        data = twitter("https://x.com/a/status/1?s=46&t=AbC-123xyz")["data"]
+        assert data["share_method"] == "Copy (s=46, t=…)"
+        assert "AbC-123xyz" not in str(data)
+
+    def test_a_token_alone_still_says_a_share_sheet_was_used(self):
+        data = twitter("https://x.com/a/status/1?t=AbC-123xyz")["data"]
+        assert data["share_method"] == "x_share_button (t=…)"
+        assert "device" not in data
+
+    def test_a_plain_link_claims_nothing(self):
+        assert twitter("https://x.com/someone/status/1234567890") == {
+            "data": {"url_type": "Tweet", "author_username": "someone",
+                     "profile": "https://x.com/someone", "tweet_id": 1234567890}
+        }
+
+    @pytest.mark.parametrize("url", [
+        "https://x.com/i",
+        "https://x.com/home",
+        "https://x.com/search",
+        "https://twitter.com/settings",
+    ])
+    def test_x_own_paths_are_not_profiles(self, url):
+        """A handle is 1-15 of [A-Za-z0-9_], which every one of these satisfies."""
+        assert "error" in twitter(url)
+
+    @pytest.mark.parametrize("url", [
+        "https://example.com/someone/status/1",
+        "https://x.com",
+        "https://x.com/someone/likes",
+        "https://x.com/someone/status/not-a-number",
+    ])
+    def test_rejects_what_it_cannot_read(self, url):
+        assert "error" in twitter(url)

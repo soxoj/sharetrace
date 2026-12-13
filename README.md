@@ -1,6 +1,6 @@
 <h1 align="center">ShareTrace</h1>
 <p align="center">🎭 Reveal the identity behind a share link</p>
-<p align="center"><b>19 sources</b> • no API keys • one command</p>
+<p align="center"><b>21 sources</b> • no API keys • one command</p>
 <p align="center">
   <img src="assets/capture.png" />
 </p>
@@ -76,6 +76,7 @@ pip install -r requirements.txt
 | [Reddit](https://reddit.com)              | Post author Username, Profile URL, Subreddit, Post URL, Post Title | Share links (`reddit.com/r/{sub}/s/{token}`) only: the redirect is followed to the canonical post and its public `.json` listing gives the author. The share token does not identify the sharer. Comment authors and user profiles are out of scope |
 | [Substack](https://substack.com)          | User ID, Name, Handle, Bio, Avatar, Profile Setup Date | Requires referral share link (`?r=` parameter) |
 | [Suno](https://suno.com)                  | Username, Display Name, Avatar, Profile URL | |
+| [X (Twitter)](https://x.com)               | Author username, Tweet ID, Device, Share Method | Read offline — X serves nothing useful without auth, and the provenance is in the URL. The `s=` code the app appends on share decodes to the device **and the app the link was handed to** (`s=48` → iPhone/WhatsApp) — that is whoever passed the link on, not the author. Reverse-engineered from X's own JavaScript and undocumented: an unknown code is reported, never guessed. The `t=` token is reported as present and never decoded |
 | [Telegram](https://telegram.org)          | User ID (invite creator); Username, Name, Bio, Followers, Avatar (public channel/user); Channel ID (private channel) | Legacy `joinchat/{hash}` and `+{hash}` invites decode the creator user_id offline; new-format short `+` tokens are opaque and reported as such. `t.me/{username}` scrapes the `/s/` preview for OG tags + subscriber count. `t.me/c/{internal_id}/{msg_id}` decodes to the full Bot-API `-100{id}` channel id (no scrape possible without membership) |
 | [Google Docs](https://docs.google.com)    | Owner Email, Name, Google ID, Avatar, Creation Date, Last Edit | Works for Docs, Sheets, Slides, Drawings, Forms, Drive files, Drive folders, Apps Script, Jamboard, My Maps. Requires document to be publicly shared. API key overridable via `SHARETRACE_GDOC_API_KEY` |
 | [GitHub](https://github.com)              | Email, Name, Commit SHA, Repo (commit URL); Username, Emails list (profile or repo URL) | Commit URL: parses `.patch` mbox `From:` header. Profile / repo URL: scans the owner's recent public PushEvents (last 90 days) — `github.com/{owner}/{repo}` delegates to `{owner}`. `users.noreply.github.com` emails flagged. Profile route subject to GitHub's 60/hr unauth rate limit |
